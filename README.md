@@ -80,7 +80,7 @@ Restore: apply that file before installing the controller.
 
 ## Access
 
-`argocd.christofletjhai.dev` and `grafana-cartlabs.christofletjhai.dev` route
+`argocd.christofletjhai.dev` and `grafana.christofletjhai.dev` route
 Cloudflare Tunnel -> Traefik `web` entrypoint. Cloudflare Access (owner email)
 guards both; Argo CD and Grafana keep their own logins because LAN clients can
 reach Traefik directly and bypass Access.

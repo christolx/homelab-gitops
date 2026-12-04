@@ -24,4 +24,4 @@ syntheticTraffic:
 observability:
   grafana:
     # Cloudflare Tunnel + Access (owner only); Grafana login stays on.
-    host: grafana-cartlabs.christofletjhai.dev
+    host: grafana.christofletjhai.dev
