@@ -17,6 +17,6 @@ ingress:
   target: api
 
 syntheticTraffic:
-  enabled: false
+  enabled: true
   readInterval: 30s
   journeyInterval: 30m
