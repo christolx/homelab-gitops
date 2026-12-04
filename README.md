@@ -91,6 +91,9 @@ reach Traefik directly and bypass Access.
   its workloads running.
 - `foodlink` Namespace and PostgreSQL StatefulSet: `Delete=false,Prune=false`.
 - StatefulSet PVCs are never pruned (Kubernetes keeps volumeClaimTemplate PVCs).
-- Pause auto-sync before manual maintenance (`make k3s-reset` does this for
-  Cartlabs):
-  `kubectl -n argocd patch app cartlabs --type merge -p '{"spec":{"syncPolicy":{"automated":null}}}'`
+- Pause reconcile before manual live changes (`make k3s-reset` does this for
+  Cartlabs). Do not patch `spec.syncPolicy`: `root` owns it and reverts it.
+  ```bash
+  kubectl -n argocd annotate app cartlabs argocd.argoproj.io/skip-reconcile=true
+  kubectl -n argocd annotate app cartlabs argocd.argoproj.io/skip-reconcile-   # resume
+  ```
