@@ -10,7 +10,7 @@ spec:
   project: default
   sources:
     - repoURL: https://github.com/christolx/cartlabs.git
-      targetRevision: d12930b919e7bdf6b63498253cbb246e0912ed84
+      targetRevision: fa4cb5a48eb0ced56fe23367e1f40afbb9fcfd83
       path: deploy/helm
       helm:
         releaseName: cartlabs
