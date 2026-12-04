@@ -24,6 +24,11 @@ workloads/
 Rollback: `git revert <promote commit>`. Drift (`kubectl edit`) is reverted by
 self-heal.
 
+Caveat: chart revision lives in the Application spec (applied by `root`) while
+values are read by `cartlabs` directly, so one sync can briefly pair a new
+image tag with the previous chart. The next reconcile converges; chart changes
+that need the new image only risk one failed sync (alerted), not drift.
+
 ## Bootstrap (fresh cluster)
 
 ```bash
