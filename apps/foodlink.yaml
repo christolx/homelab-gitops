@@ -1,0 +1,15 @@
+# FoodLink: plain manifests. Image bumps are manual commits.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: foodlink
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/christolx/homelab-gitops.git
+    targetRevision: main
+    path: workloads/foodlink
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: foodlink

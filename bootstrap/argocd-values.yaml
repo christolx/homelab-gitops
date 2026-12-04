@@ -1,0 +1,98 @@
+# Argo CD Helm values. Used twice:
+#   1. bootstrap: helm install (see README)
+#   2. apps/argocd.yaml: Argo CD then manages itself from this file.
+global:
+  domain: argocd.christofletjhai.dev
+
+configs:
+  params:
+    # TLS ends at Cloudflare; tunnel -> Traefik `web` entrypoint is plain HTTP.
+    server.insecure: true
+  cm:
+    admin.enabled: true
+    exec.enabled: false
+    # Poll Git every 3 min (no inbound webhook: cluster has no public API).
+    timeout.reconciliation: 180s
+
+dex:
+  enabled: false
+
+server:
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    annotations:
+      traefik.ingress.kubernetes.io/router.entrypoints: web
+  resources:
+    requests: { cpu: 25m, memory: 64Mi }
+    limits: { memory: 256Mi }
+
+controller:
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { memory: 768Mi }
+
+repoServer:
+  resources:
+    requests: { cpu: 25m, memory: 64Mi }
+    limits: { memory: 512Mi }
+
+applicationSet:
+  resources:
+    requests: { cpu: 10m, memory: 32Mi }
+    limits: { memory: 128Mi }
+
+redis:
+  resources:
+    requests: { cpu: 10m, memory: 32Mi }
+    limits: { memory: 128Mi }
+
+notifications:
+  resources:
+    requests: { cpu: 10m, memory: 32Mi }
+    limits: { memory: 128Mi }
+  # Discord webhook URL lives in platform/argocd-notifications-secret.sealed.yaml.
+  secret:
+    create: false
+  notifiers:
+    service.webhook.discord: |
+      url: $discord-webhook-url
+      headers:
+        - name: Content-Type
+          value: application/json
+  subscriptions:
+    - recipients: [discord]
+      triggers: [on-sync-failed, on-health-degraded, on-deployed]
+  triggers:
+    trigger.on-sync-failed: |
+      - description: Sync failed (includes failed PostSync smoke test)
+        send: [app-sync-failed]
+        when: app.status.operationState != nil and app.status.operationState.phase in ['Error', 'Failed']
+    trigger.on-health-degraded: |
+      - description: Application degraded
+        send: [app-health-degraded]
+        when: app.status.health.status == 'Degraded'
+    trigger.on-deployed: |
+      - description: New revision synced and healthy
+        oncePer: app.status.operationState?.syncResult?.revisions ?? app.status.operationState?.syncResult?.revision
+        send: [app-deployed]
+        when: app.status.operationState != nil and app.status.operationState.phase in ['Succeeded'] and app.status.health.status == 'Healthy'
+  templates:
+    template.app-sync-failed: |
+      webhook:
+        discord:
+          method: POST
+          body: |
+            {"username": "Argo CD", "content": {{ printf ":x: **%s** sync %s\n%s\n%s/applications/%s" .app.metadata.name .app.status.operationState.phase .app.status.operationState.message .context.argocdUrl .app.metadata.name | toJson }}}
+    template.app-health-degraded: |
+      webhook:
+        discord:
+          method: POST
+          body: |
+            {"username": "Argo CD", "content": {{ printf ":warning: **%s** health Degraded\n%s/applications/%s" .app.metadata.name .context.argocdUrl .app.metadata.name | toJson }}}
+    template.app-deployed: |
+      webhook:
+        discord:
+          method: POST
+          body: |
+            {"username": "Argo CD", "content": {{ printf ":white_check_mark: **%s** synced and healthy\n%s/applications/%s" .app.metadata.name .context.argocdUrl .app.metadata.name | toJson }}}
