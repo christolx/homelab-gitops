@@ -5,7 +5,7 @@ hooks:
 
 global:
   # Bumped by cartlabs CI together with the chart revision in apps/cartlabs.yaml.
-  imageTag: sha-1bfdfe131a14494b0328ea2db036a5774b01192a
+  imageTag: sha-94695f9338329161bb17a11d260e4b7d16af818a
   domain: api-cartlabs.christofletjhai.dev
   # GHCR packages are public: no pull secret.
   imagePullSecrets: []
